@@ -1,0 +1,17 @@
+{
+  "name": "x402-payment-wallet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build_wallet.mjs"
+  },
+  "dependencies": {
+    "@x402/evm": "latest",
+    "@x402/fetch": "latest",
+    "@x402/core": "latest",
+    "viem": "^2.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

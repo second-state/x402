@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>x402 · Payment Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:           #ffffff;
+      --bg-soft:      #fafafa;
+      --surface:      #f4f4f5;
+      --surface-2:    #e4e4e7;
+      --ink:          #000000;
+      --ink-2:        #3f3f46;
+      --ink-3:        #71717a;
+      --ink-4:        #a1a1aa;
+      --line:         #e4e4e7;
+      --line-soft:    #f4f4f5;
+      --accent-bg:    #000000;
+      --accent-ink:   #ffffff;
+      --ok-bg:        #f4f4f5;
+      --ok-ink:       #000000;
+      --err-bg:       #fafafa;
+      --err-ink:      #000000;
+      --info-bg:      #f4f4f5;
+      --info-ink:     #3f3f46;
+
+      --radius-lg:    24px;
+      --radius-md:    14px;
+      --radius-sm:    8px;
+
+      --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 24px 32px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      animation: rise .5s cubic-bezier(.2,.7,.2,1) both;
+    }
+
+    /* ── Brand strip ─────────────────────────────────── */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -.04em;
+      color: var(--ink);
+    }
+    .brand-mark i {
+      font-style: normal;
+      font-weight: 300;
+      color: var(--ink-3);
+    }
+    .brand-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 10px;
+      background: var(--surface);
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .brand-meta .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    /* ── Steps ───────────────────────────────────────── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      list-style: none;
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .step-bar {
+      height: 3px;
+      background: var(--line);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+    .step-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .5s cubic-bezier(.2,.7,.2,1);
+    }
+    .step[data-state="active"] .step-bar::after { transform: scaleX(.5); }
+    .step[data-state="done"]   .step-bar::after { transform: scaleX(1); }
+
+    .step-label {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--ink-4);
+    }
+    .step[data-state="active"] .step-label,
+    .step[data-state="done"]   .step-label { color: var(--ink); }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      color: var(--ink-4);
+    }
+    .step[data-state="active"] .step-num,
+    .step[data-state="done"]   .step-num { color: var(--ink-3); }
+
+    /* ── Card ────────────────────────────────────────── */
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 36px 32px 28px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 20px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--ink-3);
+    }
+
+    .amount {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(56px, 12vw, 80px);
+      letter-spacing: -.055em;
+      line-height: .92;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .amount-value { font-feature-settings: "tnum" 1, "lnum" 1; }
+    .amount-token {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: .34em;
+      letter-spacing: -.01em;
+      color: var(--ink-3);
+    }
+    .network-line {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--ink-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+    .network-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 10px;
+      background: var(--surface);
+      border-radius: 999px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -.005em;
+      color: var(--ink);
+    }
+    .network-chip::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    /* ── Detail list ─────────────────────────────────── */
+    .details {
+      padding: 6px 32px;
+    }
+    .detail {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .detail:last-child { border-bottom: none; }
+    .detail dt {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding-top: 3px;
+    }
+    .detail dd {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.55;
+    }
+    .detail dd.is-prose {
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--ink-2);
+      word-break: break-word;
+      font-weight: 500;
+    }
+    .mono-dim { color: var(--ink-3); }
+
+    /* ── Actions ─────────────────────────────────────── */
+    .actions {
+      padding: 20px 32px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 22px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -.01em;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--accent-ink);
+      cursor: pointer;
+      transition: background .18s ease, color .18s ease, transform .15s ease, box-shadow .18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: #18181b;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px -14px rgba(0,0,0,.45);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn .arrow {
+      display: inline-block;
+      transition: transform .18s ease;
+    }
+    .btn:hover:not(:disabled) .arrow { transform: translateX(3px); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--surface-2);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface);
+      box-shadow: none;
+    }
+
+    .wallet-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .wallet-pill .label {
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .wallet-pill .addr {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wallet-pill .addr::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    /* ── Status ──────────────────────────────────────── */
+    .status {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      margin: 0 32px 24px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-weight: 500;
+      animation: fadeIn .25s ease both;
+    }
+    .status::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 8px; height: 8px; margin-top: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status.info    { display: flex; background: var(--info-bg); color: var(--info-ink); }
+    .status.success { display: flex; background: var(--ink);     color: var(--accent-ink); }
+    .status.success::before { background: var(--accent-ink); }
+    .status.error   { display: flex; background: var(--surface); color: var(--ink); border: 1px solid var(--surface-2); }
+
+    /* ── No-metamask ─────────────────────────────────── */
+    .no-metamask {
+      padding: 48px 32px;
+      text-align: center;
+    }
+    .no-metamask h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -.03em;
+      margin-bottom: 10px;
+      line-height: 1.1;
+    }
+    .no-metamask h2 em {
+      font-style: normal;
+      font-weight: 300;
+      color: var(--ink-3);
+    }
+    .no-metamask p {
+      color: var(--ink-3);
+      font-size: 14px;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+    .no-metamask a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-ink);
+      background: var(--ink);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -.005em;
+      padding: 12px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background .18s ease;
+    }
+    .no-metamask a:hover { background: #18181b; }
+
+    /* ── Footer ──────────────────────────────────────── */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-4);
+    }
+    .footer .sep {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+      margin: 0 14px;
+    }
+
+    /* ── Animations ──────────────────────────────────── */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-2px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stagger > * { opacity: 0; animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+    .stagger > *:nth-child(1) { animation-delay: .05s; }
+    .stagger > *:nth-child(2) { animation-delay: .12s; }
+    .stagger > *:nth-child(3) { animation-delay: .19s; }
+    .stagger > *:nth-child(4) { animation-delay: .26s; }
+    .stagger > *:nth-child(5) { animation-delay: .33s; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 520px) {
+      body { padding: 24px 16px; }
+      .hero    { padding: 28px 22px 22px; }
+      .details { padding: 6px 22px; }
+      .actions { padding: 18px 22px 22px; }
+      .status  { margin: 0 22px 20px; }
+      .detail  { grid-template-columns: 1fr; gap: 6px; }
+      .detail dt { padding-top: 0; }
+      .steps   { gap: 8px; }
+      .step-label { font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ── Brand ─────────────────────────────────── -->
+    <div class="brand">
+      <span class="brand-mark">x402<i>pay</i></span>
+      <span class="brand-meta"><span class="dot"></span><span id="brand-status">Local session</span></span>
+    </div>
+
+    <!-- ── Progress ──────────────────────────────── -->
+    <ol class="steps" id="steps">
+      <li class="step" data-step="review"  data-state="active"><div class="step-bar"></div><span class="step-label"><span class="step-num">01</span>Review</span></li>
+      <li class="step" data-step="connect" data-state="pending"><div class="step-bar"></div><span class="step-label"><span class="step-num">02</span>Connect</span></li>
+      <li class="step" data-step="sign"    data-state="pending"><div class="step-bar"></div><span class="step-label"><span class="step-num">03</span>Sign</span></li>
+      <li class="step" data-step="done"    data-state="pending"><div class="step-bar"></div><span class="step-label"><span class="step-num">04</span>Done</span></li>
+    </ol>
+
+    <!-- ── Card ──────────────────────────────────── -->
+    <section class="card stagger">
+
+      <!-- no-metamask state -->
+      <div id="no-metamask" class="no-metamask" style="display:none;">
+        <h2>MetaMask <em>not found</em></h2>
+        <p>This payment requires a browser wallet. Install MetaMask and reload this page to continue.</p>
+        <a href="https://metamask.io/download/" target="_blank" rel="noopener">
+          Install MetaMask
+          <span class="arrow">→</span>
+        </a>
+      </div>
+
+      <!-- normal state -->
+      <div id="payment-info">
+        <header class="hero">
+          <div class="eyebrow">Payment request</div>
+          <h1 class="amount">
+            <span class="amount-value" id="display-amount">—</span>
+            <span class="amount-token" id="display-token-label"></span>
+          </h1>
+          <div class="network-line">
+            via <span class="network-chip" id="display-network">—</span>
+          </div>
+        </header>
+
+        <dl class="details">
+          <div class="detail">
+            <dt>Resource</dt>
+            <dd class="is-prose" id="display-url">—</dd>
+          </div>
+          <div class="detail">
+            <dt>Token</dt>
+            <dd id="display-token">—</dd>
+          </div>
+          <div class="detail">
+            <dt>Recipient</dt>
+            <dd id="display-recipient">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- actions -->
+      <div class="actions">
+        <div id="wallet-info" class="wallet-pill"></div>
+
+        <button id="connect-btn" class="btn" style="display:none;" onclick="connectWallet()">
+          Connect MetaMask
+          <span class="arrow">→</span>
+        </button>
+
+        <button id="sign-btn" class="btn" style="display:none;" onclick="signPayment()">
+          Authorize payment
+          <span class="arrow">→</span>
+        </button>
+      </div>
+
+      <div id="status" class="status"></div>
+    </section>
+
+    <!-- ── Footer ────────────────────────────────── -->
+    <div class="footer">
+      <span>HTTP 402</span>
+      <span class="sep"></span>
+      <span>Signed off-chain · Settled on-chain</span>
+    </div>
+
+  </div>
+
+  <script id="payment-data" type="application/json">__PAYMENT_DATA__</script>
+
+  <script type="module">
+    import "./wallet.bundle.js";
+
+    const TOKEN_INFO = {
+      "0x036CbD53842c5426634e7929541eC2318f3dCF7e": { symbol: "USDC", decimals: 6 },
+      "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913": { symbol: "USDC", decimals: 6 },
+    };
+
+    const NETWORK_NAMES = {
+      "eip155:84532": "Base Sepolia",
+      "eip155:8453":  "Base",
+      "base-sepolia": "Base Sepolia",
+      "base":         "Base",
+    };
+
+    const CALLBACK_PORT = __PORT__;
+    const TARGET_URL = "__TARGET_URL__";
+
+    const paymentData = JSON.parse(document.getElementById("payment-data").textContent);
+    const accept = paymentData.accepts && paymentData.accepts[0];
+
+    // ── Step helpers ─────────────────────────────────
+    function setStep(step, state) {
+      const el = document.querySelector(`.step[data-step="${step}"]`);
+      if (el) el.dataset.state = state;
+    }
+    function advanceTo(stepName) {
+      const order = ["review", "connect", "sign", "done"];
+      const idx = order.indexOf(stepName);
+      order.forEach((s, i) => {
+        if (i < idx) setStep(s, "done");
+        else if (i === idx) setStep(s, "active");
+        else setStep(s, "pending");
+      });
+    }
+    function markDone() {
+      ["review", "connect", "sign", "done"].forEach(s => setStep(s, "done"));
+    }
+
+    // ── Utilities ────────────────────────────────────
+    function short(addr, head = 6, tail = 4) {
+      if (!addr || addr.length < head + tail + 2) return addr || "";
+      return `${addr.slice(0, head)}…${addr.slice(-tail)}`;
+    }
+
+    function formatDisplayAmount(rawAmount, decimals) {
+      const raw = BigInt(rawAmount || 0);
+      if (decimals === 0) return `${raw.toString()}.00`;
+      const digits = raw.toString().padStart(decimals + 1, "0");
+      const intPart = digits.slice(0, -decimals);
+      let fracPart = digits.slice(-decimals).replace(/0+$/, "");
+      if (fracPart.length < 2) fracPart = fracPart.padEnd(2, "0");
+      return `${intPart}.${fracPart}`;
+    }
+
+    function displayPaymentInfo() {
+      document.getElementById("display-url").textContent = TARGET_URL;
+
+      if (!accept) return;
+
+      const token = TOKEN_INFO[accept.asset];
+      const symbol = token ? token.symbol : "TOKEN";
+      const decimals = token ? token.decimals : 6;
+      const rawAmount = accept.maxAmountRequired || accept.amount || "0";
+      const amount = formatDisplayAmount(rawAmount, decimals);
+      const network = NETWORK_NAMES[accept.network] || accept.network || "—";
+
+      document.getElementById("display-amount").textContent = amount;
+      document.getElementById("display-token-label").textContent = symbol;
+      document.getElementById("display-network").textContent = network;
+      document.getElementById("display-token").innerHTML =
+        `<span>${symbol}</span> <span class="mono-dim">· ${short(accept.asset || "", 6, 4)}</span>`;
+      document.getElementById("display-recipient").textContent = accept.payTo || "unknown";
+    }
+
+    function setStatus(msg, type) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = type ? `status ${type}` : "status";
+    }
+
+    function setBrandStatus(text) {
+      const el = document.getElementById("brand-status");
+      if (el) el.textContent = text;
+    }
+
+    // ── Init ─────────────────────────────────────────
+    function init() {
+      displayPaymentInfo();
+
+      if (!window.WalletManager || !window.WalletManager.isAvailable()) {
+        document.getElementById("no-metamask").style.display = "block";
+        document.getElementById("payment-info").style.display = "none";
+        document.querySelector(".actions").style.display = "none";
+        setBrandStatus("Wallet missing");
+        return;
+      }
+
+      document.getElementById("connect-btn").style.display = "inline-flex";
+      advanceTo("connect");
+    }
+
+    // ── Connect ──────────────────────────────────────
+    window.connectWallet = async function() {
+      const btn = document.getElementById("connect-btn");
+      btn.disabled = true;
+      btn.querySelector(".arrow")?.remove();
+      btn.firstChild.textContent = "Connecting…";
+
+      try {
+        const address = await window.WalletManager.connect();
+        btn.style.display = "none";
+
+        const pill = document.getElementById("wallet-info");
+        pill.style.display = "flex";
+        pill.innerHTML = `<span class="label">Wallet</span><span class="addr">${short(address)}</span>`;
+
+        document.getElementById("sign-btn").style.display = "inline-flex";
+        setBrandStatus("Wallet connected");
+        advanceTo("sign");
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = 'Connect MetaMask <span class="arrow">→</span>';
+        setStatus("Couldn't connect: " + e.message, "error");
+      }
+    };
+
+    // ── Sign ─────────────────────────────────────────
+    window.signPayment = async function() {
+      const btn = document.getElementById("sign-btn");
+      btn.disabled = true;
+      btn.querySelector(".arrow")?.remove();
+      btn.firstChild.textContent = "Awaiting signature…";
+      setStatus("Confirm the signature in MetaMask to authorize this payment.", "info");
+
+      try {
+        const paymentHeader = await window.WalletManager.signPayment(paymentData);
+
+        setStatus("Payment authorized — you can safely close this tab.", "success");
+        btn.style.display = "none";
+        markDone();
+        setBrandStatus("Session complete");
+
+        await fetch(`http://localhost:${CALLBACK_PORT}/callback`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ payment_header: paymentHeader }),
+        });
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerHTML = 'Authorize payment <span class="arrow">→</span>';
+        if (e.message.includes("User rejected") || e.message.includes("denied")) {
+          setStatus("Signature rejected. Click authorize to try again.", "error");
+        } else {
+          setStatus("Signing failed: " + e.message, "error");
+        }
+      }
+    };
+
+    init();
+  </script>
+</body>
+</html>
